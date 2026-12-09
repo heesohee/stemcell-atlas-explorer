@@ -34,6 +34,7 @@ def load(ai: pathlib.Path):
         return pd.read_csv(fp, **kw) if fp.exists() else None
 
     d["datasets"] = rd("data/metadata/datasets.csv")
+    d["papers"] = rd("data/metadata/papers.csv")
     d["conditions"] = rd("data/metadata/conditions.csv")
     d["markers"] = rd("knowledge_base/relations/celltype_markers.csv")
     d["pathway_map"] = rd("knowledge_base/mappings/pathway_map.csv")
@@ -163,6 +164,15 @@ select,input{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(
 svg{display:block}
 .empty{border:1px dashed var(--bd);border-radius:8px;padding:28px;text-align:center;color:var(--mut);font-size:13px}
 code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:11.5px}
+
+.paper{border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.paper-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;
+         border-bottom:1px solid #eef0f3;padding-bottom:10px;margin-bottom:10px}
+.paper-t{font-weight:600;font-size:14.5px;color:#14223a;text-decoration:none;line-height:1.4}
+.paper-t:hover{text-decoration:underline}
+.paper-s{display:grid;grid-template-columns:52px 1fr;gap:7px 14px;margin:0;font-size:13px}
+.paper-s dt{font-weight:600;color:#43506a;text-align:right}
+.paper-s dd{margin:0;line-height:1.62;color:#2d3748}
 """
 
 JS = """
@@ -303,6 +313,49 @@ def lines(tr, w=560, h=300):
             f'pseudotime (합성)</text></svg>')
 
 
+def paper_index(d):
+    """dataset_id -> 논문 행. papers.csv 는 한 논문이 여러 데이터셋을 가질 수 있다."""
+    p = d.get("papers")
+    if p is None:
+        return {}
+    idx = {}
+    for r in p.itertuples():
+        for ds in str(r.dataset_ids).split(";"):
+            idx[ds.strip()] = r
+    return idx
+
+
+def paper_cards(d):
+    """출처 논문 카드. 요약은 초록을 읽고 직접 쓴 것이고, 원문은 DOI 로 간다."""
+    p = d.get("papers")
+    if p is None:
+        return '<div class="empty">papers.csv 없음</div>'
+    out = []
+    for r in p.itertuples():
+        dss = " ".join(f'<span class="pill">{esc(x.strip())}</span>'
+                       for x in str(r.dataset_ids).split(";"))
+        out.append(f"""
+<div class="paper">
+  <div class="paper-h">
+    <div>
+      <a class="paper-t" href="{esc(r.url)}" target="_blank" rel="noopener">{esc(r.title)}</a>
+      <div class="mut" style="font-size:12px;margin-top:3px">
+        {esc(r.authors)} · <i>{esc(r.journal)}</i> {esc(r.year)}
+        · <a href="{esc(r.url)}" target="_blank" rel="noopener">doi:{esc(r.doi)}</a>
+        · PMID {esc(r.pmid)}
+      </div>
+    </div>
+    <div>{dss}</div>
+  </div>
+  <dl class="paper-s">
+    <dt>데이터</dt><dd>{esc(r.summary_data)}</dd>
+    <dt>실험</dt><dd>{esc(r.summary_experiment)}</dd>
+    <dt>결과</dt><dd>{esc(r.summary_result)}</dd>
+  </dl>
+</div>""")
+    return "\n".join(out)
+
+
 def sc_dataset(d):
     ds = d["datasets"]
     if ds is None:
@@ -315,12 +368,15 @@ def sc_dataset(d):
                 else "카탈로그만" for r in ds.itertuples()]
     opts = lambda c: "".join(f'<option value="{esc(v)}">{esc(v)}</option>'
                              for v in sorted(ds[c].dropna().astype(str).unique()))
+    pidx = paper_index(d)
+    ds["출처 논문"] = [f"{pidx[r.id].journal} {pidx[r.id].year}" if r.id in pidx else ""
+                    for r in ds.itertuples()]
     cols = ["id", "tissue", "species", "stem_cell_source", "culture_type", "modality",
-            "scale", "accession", "priority", "상태"]
+            "scale", "accession", "priority", "상태", "출처 논문"]
     return f"""
 {tiles([(len(ds), "데이터셋"), (ds.tissue.nunique(), "조직"),
         (len(curated), "조건 큐레이션"), (len(labelled), "조성 라벨"),
-        (int((ds.verified.astype(str) != "nan").sum()), "accession 확인")])}
+        (len(pidx), "논문 확인")])}
 <div class="chips">
   <input id="q" placeholder="검색…" oninput="filterDS()" style="width:180px">
   <select id="f_tissue" onchange="filterDS()"><option value="">조직 전체</option>{opts('tissue')}</select>
@@ -332,7 +388,12 @@ def sc_dataset(d):
 {table(ds, cols, tbid="tb_ds",
        rowattr=lambda r: f'data-tissue="{esc(r.tissue)}" data-modality="{esc(r.modality)}" '
                          f'data-species="{esc(r.species)}" data-priority="{esc(r.priority)}"')}
-<p class="mut" style="font-size:12px;margin-top:10px">
+<h3 style="margin-top:26px">출처 논문과 요약</h3>
+<p class="mut" style="font-size:13px;margin:-4px 0 12px">
+서지정보는 <b>PubMed</b> 에서 받아왔다. 요약은 초록을 읽고 직접 쓴 것이며 초록 원문이 아니다 —
+원문은 DOI 링크로 간다. 내려받은 {len(pidx)} 개 데이터셋만 채워져 있다.</p>
+{paper_cards(d)}
+<p class="mut" style="font-size:12px;margin-top:14px">
 계약이 서면 <code>dataset_catalog.parquet</code> 을 읽는다. 지금은 ai 저장소의 CSV 를 임시로 읽는다.</p>"""
 
 
