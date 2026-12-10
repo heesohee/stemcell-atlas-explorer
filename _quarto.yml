@@ -1,0 +1,60 @@
+# 사이트 전체 설정. main 에 push 하면 .github/workflows/publish.yml 이 이 파일을 읽어
+# _site/ 를 만들고 GitHub Pages 에 올린다.
+# 이 저장소는 아직 미착수다. 화면 초안(drafts/explorer_draft.html)은 .gitignore 대상이라
+# 사이트에 올라가지 않는다 — 만드는 법은 초안 문서에 적혀 있다.
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - README.md
+    - drafts/README.md
+
+lang: ko
+
+website:
+  title: "StemCell Atlas Explorer"
+  description: "Cell Atlas 시각화 · 연구 포털 — From Transcriptomes to Cell Fate"
+  site-url: https://heesohee.github.io/stemcell-atlas-explorer/
+  repo-url: https://github.com/heesohee/stemcell-atlas-explorer
+  page-navigation: true
+  back-to-top-navigation: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    left:
+      - text: 홈
+        href: index.qmd
+      - text: 저장소 개요
+        href: README.md
+      - text: 화면 초안
+        href: drafts/README.md
+    right:
+      - text: ecosystem
+        href: https://heesohee.github.io/stemcell-atlas-ecosystem/
+      - text: ai
+        href: https://heesohee.github.io/stemcell-atlas-ai/
+      - icon: github
+        href: https://github.com/heesohee/stemcell-atlas-explorer
+        aria-label: GitHub
+  page-footer:
+    center: "StemCell Atlas Explorer · 문서는 저장소의 LICENSE 를 따른다"
+
+format:
+  html:
+    theme:
+      dark: [darkly, styles/dark.scss]
+      light: [cosmo, styles/light.scss]
+    css: styles/site.css
+    include-in-header: styles/fonts.html
+    include-after-body: styles/mermaid.html
+    toc: true
+    toc-title: 이 페이지에서
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    smooth-scroll: true
+    mermaid:
+      theme: neutral

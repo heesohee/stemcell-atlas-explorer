@@ -1,0 +1,33 @@
+---
+title: "StemCell Atlas Explorer"
+subtitle: "Cell Atlas 시각화 · 연구 포털"
+toc: false
+---
+
+::: {.hero}
+줄기세포 전사체 분석 결과를 탐색하는 공개 웹 서비스다.
+**분석은 여기서 하지 않는다** — [ai](https://heesohee.github.io/stemcell-atlas-ai/) 가
+만든 산출물을 읽어서 보여줄 뿐이다.
+:::
+
+## 현재 상태
+
+**미착수.** 저장소에는 `LICENSE`, `.gitignore`, 그리고 화면 초안 스크립트뿐이다.
+
+[Data Contract](https://heesohee.github.io/stemcell-atlas-ecosystem/contracts/DATA_CONTRACT.html)
+가 `1.0.0` 으로 확정되고 표준화된 테스트 데이터가 나오면 개발을 시작한다 (Phase 04).
+
+**계약 확정 전에 프론트를 먼저 만들지 않는다.** 계약이 바뀔 때마다 다시 만들게 된다.
+
+## 먼저 한 것
+
+계약이 서기 전에도 **화면을 그려 보면 계약에 무엇이 빠졌는지 드러난다.**
+그래서 Next.js 대신 정적 HTML 한 장으로 초안을 만들었다.
+
+[화면 초안 문서 →](drafts/README.md)
+
+## 세 저장소
+
+[ecosystem](https://heesohee.github.io/stemcell-atlas-ecosystem/)이 규칙을 정하고,
+[ai](https://heesohee.github.io/stemcell-atlas-ai/)가 답을 만들고,
+**explorer**(여기)가 보여준다.
