@@ -6,7 +6,7 @@ toc: false
 
 ::: {.hero}
 줄기세포 전사체 분석 결과를 탐색하는 공개 웹 서비스다.
-**분석은 여기서 하지 않는다** — [ai](https://heesohee.github.io/stemcell-atlas-ai/) 가
+**분석은 여기서 하지 않는다**: [ai](https://heesohee.github.io/stemcell-atlas-ai/) 가
 만든 산출물을 읽어서 보여줄 뿐이다.
 :::
 

@@ -1,6 +1,6 @@
 # StemCell Atlas Explorer
 
-> Cell Atlas 시각화 · 연구 포털 — **From Transcriptomes to Cell Fate.**
+> Cell Atlas 시각화 · 연구 포털: **From Transcriptomes to Cell Fate.**
 
 줄기세포 전사체 분석 결과를 탐색하는 공개 웹 서비스다.
 
@@ -78,7 +78,7 @@ UI/UX 는 CELLxGENE, Human Protein Atlas, UCSC Cell Browser 를 참고한다.
 ## 지켜야 할 규칙
 
 1. **계산하지 않는다.** 필터 · 정렬 · 집계 · 다운샘플까지만. 통계 검정 · 정규화 · 모델 추론은 금지.
-2. **계약 버전이 안 맞으면 적재를 거부한다.** 조용히 넘어가지 않는다 —
+2. **계약 버전이 안 맞으면 적재를 거부한다.** 조용히 넘어가지 않는다:
    낡은 데이터를 새 UI 로 보여주는 것이 가장 찾기 어려운 오류다.
 3. **MLflow 서버를 공개 웹에 노출하지 않는다.** FastAPI 가 앞에 서서 승인된 정보만 중계한다.
 4. **`validated` 모델만 노출한다.** 등록됐다는 것과 믿어도 된다는 것은 다르다.
